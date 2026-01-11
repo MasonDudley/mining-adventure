@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining Adventure</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>Mining Adventure</h1>
+
+        <div class="info-panel">
+            <div class="inventory">
+                <h3>Inventory</h3>
+                <div id="inventory-display"></div>
+            </div>
+
+            <div class="tools">
+                <h3>Current Tools</h3>
+                <div id="tool-display"></div>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+        <div class="controls">
+            <p><strong>Controls:</strong> WASD to move | Click rocks to mine | Click trees to chop</p>
+            <p><strong>Goal:</strong> Walk to the Smelter to process ore, then to the Anvil to craft better tools!</p>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
