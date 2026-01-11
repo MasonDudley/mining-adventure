@@ -356,6 +356,32 @@ function render() {
     ctx.arc(game.player.size * 0.4, 0, 4, 0, Math.PI * 2);
     ctx.fill();
 
+    // Draw cowboy hat
+    // Hat brim
+    ctx.fillStyle = '#8B4513';
+    ctx.beginPath();
+    ctx.ellipse(0, -game.player.size * 0.7, game.player.size * 0.9, game.player.size * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#654321';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Hat crown
+    ctx.fillStyle = '#A0522D';
+    ctx.beginPath();
+    ctx.ellipse(0, -game.player.size * 1.0, game.player.size * 0.5, game.player.size * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#654321';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Hat band
+    ctx.strokeStyle = '#2c3e50';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -game.player.size * 0.85, game.player.size * 0.5, game.player.size * 0.15, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
     // Draw animated legs
     if (game.player.isMoving) {
         const legSwing = Math.sin(game.player.walkCycle) * 0.3;
