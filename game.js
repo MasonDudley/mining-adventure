@@ -10,7 +10,10 @@ const game = {
         size: 20,
         speed: 3,
         pickaxeLevel: 1,
-        axeLevel: 1
+        axeLevel: 1,
+        angle: 0,
+        walkCycle: 0,
+        isMoving: false
     },
     inventory: {
         stone: 0,
@@ -237,10 +240,29 @@ function openAnvil() {
 
 // Update player position
 function updatePlayer() {
-    if (game.keys['w']) game.player.y -= game.player.speed;
-    if (game.keys['s']) game.player.y += game.player.speed;
-    if (game.keys['a']) game.player.x -= game.player.speed;
-    if (game.keys['d']) game.player.x += game.player.speed;
+    let dx = 0;
+    let dy = 0;
+
+    if (game.keys['w']) dy -= game.player.speed;
+    if (game.keys['s']) dy += game.player.speed;
+    if (game.keys['a']) dx -= game.player.speed;
+    if (game.keys['d']) dx += game.player.speed;
+
+    // Update position
+    game.player.x += dx;
+    game.player.y += dy;
+
+    // Check if moving and update animation
+    if (dx !== 0 || dy !== 0) {
+        game.player.isMoving = true;
+        game.player.walkCycle += 0.2;
+
+        // Calculate angle based on movement direction
+        game.player.angle = Math.atan2(dy, dx);
+    } else {
+        game.player.isMoving = false;
+        game.player.walkCycle = 0;
+    }
 
     // Keep player in bounds
     game.player.x = Math.max(game.player.size, Math.min(canvas.width - game.player.size, game.player.x));
@@ -306,16 +328,69 @@ function render() {
         ctx.stroke();
     });
 
-    // Draw player
+    // Draw player with animation
+    ctx.save();
+    ctx.translate(game.player.x, game.player.y);
+
+    // Add bobbing effect when walking
+    const bobOffset = game.player.isMoving ? Math.sin(game.player.walkCycle) * 2 : 0;
+    ctx.translate(0, bobOffset);
+
+    // Rotate to face movement direction
+    if (game.player.isMoving) {
+        ctx.rotate(game.player.angle);
+    }
+
+    // Draw body (main circle)
     ctx.fillStyle = '#e67e22';
     ctx.beginPath();
-    ctx.arc(game.player.x, game.player.y, game.player.size, 0, Math.PI * 2);
+    ctx.arc(0, 0, game.player.size, 0, Math.PI * 2);
     ctx.fill();
-
-    // Player outline
     ctx.strokeStyle = '#d35400';
     ctx.lineWidth = 3;
     ctx.stroke();
+
+    // Draw face direction indicator
+    ctx.fillStyle = '#d35400';
+    ctx.beginPath();
+    ctx.arc(game.player.size * 0.4, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw animated legs
+    if (game.player.isMoving) {
+        const legSwing = Math.sin(game.player.walkCycle) * 0.3;
+
+        // Left leg
+        ctx.strokeStyle = '#d35400';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-5, game.player.size * 0.5);
+        ctx.lineTo(-5 + legSwing * 15, game.player.size * 0.5 + 10);
+        ctx.stroke();
+
+        // Right leg
+        ctx.beginPath();
+        ctx.moveTo(5, game.player.size * 0.5);
+        ctx.lineTo(5 - legSwing * 15, game.player.size * 0.5 + 10);
+        ctx.stroke();
+    } else {
+        // Standing legs
+        ctx.strokeStyle = '#d35400';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-5, game.player.size * 0.5);
+        ctx.lineTo(-5, game.player.size * 0.5 + 8);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(5, game.player.size * 0.5);
+        ctx.lineTo(5, game.player.size * 0.5 + 8);
+        ctx.stroke();
+    }
+
+    ctx.restore();
 
     // Update UI
     updateUI();
